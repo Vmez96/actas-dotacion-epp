@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="theme-color" content="#2563eb">
+    <title>Firma Digital - Entrega de Dotación y/o EPP</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .signature-surface {
+            touch-action: none;
+            background-size: 20px 20px;
+            background-image: 
+                radial-gradient(circle, #e2e8f0 1px, transparent 1px);
+        }
+        /* Custom scrollbar for doc preview container */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col justify-between">
+
+    <!-- Encabezado de Identidad Institucional -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold shadow-sm shadow-blue-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Acta de Entrega de Dotación y/o EPP</h1>
+                    <p class="text-xs text-slate-500 flex items-center gap-1">
+                        <span>SST y Gestión del Talento Humano</span>
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                        <span class="text-emerald-600 font-medium">Validación Oficial</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 bg-slate-100/80 border border-slate-200 px-3 py-1.5 rounded-full text-xs text-slate-600">
+                <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+                <span>Firma Criptográfica Segura</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 w-full flex-grow">
+        
+        <!-- Selector Móvil de Pestañas (Documento / Firma) para facilitar uso en celulares -->
+        <div class="lg:hidden flex bg-slate-200/80 p-1 rounded-xl mb-4 text-xs font-semibold">
+            <button id="tabDocBtn" onclick="cambiarTab('doc')" class="flex-1 py-2.5 rounded-lg bg-white text-slate-800 shadow-xs transition-all flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                1. Ver Acta
+            </button>
+            <button id="tabSignBtn" onclick="cambiarTab('sign')" class="flex-1 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                2. Realizar Firma
+            </button>
+        </div>
+
+        <!-- Grid Principal Responsivo -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Columna Izquierda: Identidad y Visualizador (7 Columnas en escritorio) -->
+            <section id="columnDocument" class="lg:col-span-7 space-y-4">
+                
+                <!-- Tarjeta Colaborador -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 transition-shadow hover:shadow-sm">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center space-x-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg">
+                                <!-- Iniciales simuladas con fallback -->
+                                <span id="avatarInitials">EP</span>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md inline-block mb-1">
+                                    Colaborador Asignado
+                                </span>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug" id="colaboradorNombre">
+                                    <?= datos.nombre ?>
+                                </h2>
+                                <p class="text-xs text-slate-500 font-mono flex items-center gap-1.5 mt-0.5">
+                                    <span>Identificación:</span>
+                                    <strong class="text-slate-700 font-semibold" id="colaboradorCedula"><?= datos.cedula ?></strong>
+                                </p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/80">
+                            Pendiente
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Documento -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-blue-100/60 text-blue-600 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800">Vista Previa del Acta</h3>
+                                <p class="text-[11px] text-slate-500">Verifique las prendas y/o elementos asignados antes de firmar</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Botón para ver documento externo / pantalla completa -->
+                        <a id="btnAbrirDoc" 
+                           href="https://docs.google.com/document/d/<?= datos.docId ?>/preview" 
+                           target="_blank" 
+                           rel="noopener noreferrer"
+                           class="text-xs font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg border border-transparent hover:border-blue-200 transition-colors inline-flex items-center gap-1.5">
+                            <span>Ver completo</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                    </div>
+
+                    <!-- Contenedor del Visor con feedback de carga -->
+                    <div class="relative w-full h-[460px] sm:h-[550px] lg:h-[620px] bg-slate-100">
+                        <iframe 
+                            id="docIframe"
+                            src="https://docs.google.com/document/d/<?= datos.docId ?>/preview"
+                            title="Acta de Entrega Dotación y/o EPP"
+                            class="w-full h-full border-none"
+                            loading="lazy">
+                        </iframe>
+                    </div>
+
+                    <div class="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Revisa todas las páginas del acta
+                        </span>
+                        <span class="font-mono text-[11px] text-slate-400">ID: <?= datos.docId ?></span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Columna Derecha: Proceso de Firma (5 Columnas en escritorio) -->
+            <section id="columnSignature" class="lg:col-span-5 space-y-4">
+                
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
+                    
+                    <!-- Proceso por Pasos -->
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
+                                ✍️
+                            </span>
+                            <h2 class="text-base font-bold text-slate-900">Módulo de Firma</h2>
+                        </div>
+                        <span id="badgeFirmaEstado" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                            Paso 1 de 2
+                        </span>
+                    </div>
+
+                    <!-- PASO 1: Aceptación y Checklist previo -->
+                    <div id="step1View" class="space-y-4">
+                        <div class="p-3.5 bg-blue-50/70 rounded-xl border border-blue-100/80 text-xs text-blue-900 leading-relaxed">
+                            <p class="font-semibold text-blue-950 flex items-center gap-1.5 mb-1">
+                                <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                                Protocolo de Firma Digital
+                            </p>
+                            Al colocar su firma digital, certifica la entrega material de la dotación de vestuario, calzado y/o Elementos de Protección Personal (EPP), así como las pautas para su debido uso, conservación y cambio.
+                        </div>
+
+                        <!-- Checklist de Verificación -->
+                        <div class="space-y-2.5 pt-1">
+                            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" id="checkRevisado" class="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500">
+                                <span class="text-xs text-slate-700 leading-snug">
+                                    He leído y comprobado la lista de prendas, tallas, elementos de protección y especificaciones detalladas en el acta.
+                                </span>
+                            </label>
+
+                            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" id="checkEstado" class="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500">
+                                <span class="text-xs text-slate-700 leading-snug">
+                                    Confirmo que las prendas y/o equipos fueron entregados nuevos, limpios y en óptimas condiciones para el desempeño de mi labor.
+                                </span>
+                            </label>
+
+                            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                                <input type="checkbox" id="checkLegal" class="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500">
+                                <span class="text-xs text-slate-700 leading-snug">
+                                    Acepto el compromiso de portar, cuidar y hacer buen uso de la dotación y EPP según las directrices de la empresa y la normatividad de SST.
+                                </span>
+                            </label>
+                        </div>
+
+                        <button id="btnIrAFirma" 
+                                onclick="validarChecklistYPasarAFirma()" 
+                                class="w-full py-3 px-4 rounded-xl font-semibold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/25 transition-all flex items-center justify-center gap-2 mt-4 active:scale-[0.99]">
+                            <span>Continuar con la Firma</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- PASO 2: Pad de Firma Digital -->
+                    <div id="step2View" class="hidden space-y-4">
+                        
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <span class="flex items-center gap-1.5 font-medium text-slate-700">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Área de trazo biométrico
+                            </span>
+                            <span id="strokeCountText" class="text-slate-400">Trazos: 0</span>
+                        </div>
+
+                        <!-- Contenedor del Lienzo con Línea Guía de Firma -->
+                        <div class="relative rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/50 p-2 overflow-hidden focus-within:border-blue-500 transition-colors">
+                            <div class="relative bg-white rounded-lg shadow-inner overflow-hidden border border-slate-200/60">
+                                <canvas 
+                                    id="signatureCanvas" 
+                                    class="signature-surface w-full h-[210px] sm:h-[230px] block cursor-crosshair select-none">
+                                </canvas>
+                                
+                                <!-- Línea de Referencia para Firma (Estilo chequera/bancario) -->
+                                <div class="absolute bottom-9 left-6 right-6 pointer-events-none flex items-center gap-3">
+                                    <span class="text-slate-300 font-serif text-sm">✕</span>
+                                    <div class="h-px bg-slate-200 flex-grow"></div>
+                                    <span class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold select-none">Firme sobre la línea</span>
+                                </div>
+                            </div>
+
+                            <p class="text-center text-[11px] text-slate-400 mt-2 font-medium">
+                                Puede firmar con su dedo o puntero en la pantalla
+                            </p>
+                        </div>
+
+                        <!-- Barra de Herramientas del Lienzo -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <button 
+                                    type="button" 
+                                    onclick="deshacerUltimoTrazo()" 
+                                    id="btnDeshacer"
+                                    title="Deshacer último trazo"
+                                    class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-medium transition flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                                    <span>Deshacer</span>
+                                </button>
+                                
+                                <button 
+                                    type="button" 
+                                    onclick="limpiarLienzo()" 
+                                    title="Borrar todo"
+                                    class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-xs font-medium transition flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    <span>Limpiar</span>
+                                </button>
+                            </div>
+
+                            <button 
+                                type="button" 
+                                onclick="volverAPaso1()" 
+                                class="text-xs text-slate-500 hover:text-slate-800 underline transition">
+                                Modificar checklist
+                            </button>
+                        </div>
+
+                        <!-- Botón de Envío Final -->
+                        <div class="pt-2">
+                            <button 
+                                id="btnFinalizar" 
+                                onclick="abrirModalConfirmacion()" 
+                                class="w-full py-3.5 px-4 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Validar y Firmar Documento</span>
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <!-- Bloque de Notificación Dinámico -->
+                    <div id="statusAlert" class="mt-4 hidden rounded-xl p-3.5 text-xs transition-all flex items-start gap-3">
+                        <div id="statusIcon" class="flex-shrink-0 mt-0.5"></div>
+                        <div class="flex-1">
+                            <h4 id="statusTitle" class="font-bold"></h4>
+                            <p id="statusDetails" class="text-slate-600 mt-0.5 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Garantía de Seguridad SST -->
+                <div class="rounded-xl border border-slate-200/60 bg-white/60 p-4 text-[11px] text-slate-500 space-y-1.5">
+                    <div class="flex items-center gap-1.5 text-slate-700 font-semibold">
+                        <svg class="w-3.5 h-3.5 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                        Registro de Trazabilidad y Huella Digital
+                    </div>
+                    <p>
+                        Este sistema registra la marca de tiempo (UTC), agente de usuario y coordenadas de trazo para garantizar la validez probatoria del acta de dotación y/o EPP.
+                    </p>
+                </div>
+
+                <!-- Campos Ocultos para paso seguro de variables Apps Script (elimina scriptlets dentro del JS) -->
+                <input type="hidden" id="registroAprobacionId" value="<?= datos.id ?>">
+                <input type="hidden" id="registroDocId" value="<?= datos.docId ?>">
+
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Modal de Confirmación Moderno (Reemplazo seguro de confirm() nativo) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden transform transition-all scale-95 opacity-0 duration-200" id="modalCard">
+            <div class="p-6">
+                <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <h3 class="text-base font-bold text-center text-slate-900 mb-1">
+                    ¿Confirmar firma del acta?
+                </h3>
+                <p class="text-xs text-slate-500 text-center leading-relaxed mb-4">
+                    Esta acción generará el documento legal definitivo no modificable en el repositorio de la empresa con su firma vinculada.
+                </p>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70 text-xs text-slate-600 space-y-1 mb-5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Titular:</span>
+                        <span class="font-medium text-slate-800" id="modalColaboradorName">---</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Fecha/Hora:</span>
+                        <span class="font-medium text-slate-800" id="modalDateTime">---</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button 
+                        type="button" 
+                        onclick="cerrarModalConfirmacion()" 
+                        class="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">
+                        Cancelar
+                    </button>
+                    <button 
+                        type="button" 
+                        id="btnModalAceptar"
+                        onclick="ejecutarEnvioFirma()" 
+                        class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+                        <span>Sí, Firmar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Institucional -->
+    <footer class="bg-white border-t border-slate-200/80 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            Plataforma de Gestión Documental y Firma Electrónica &copy; <span id="currentYear"></span>
+        </div>
+    </footer>
+
+    <script>
+        // Configuración de año dinámico
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Iniciales para el Avatar sin colisión con scriptlets de Apps Script
+        (function initAvatar() {
+            const el = document.getElementById('colaboradorNombre');
+            const rawName = el ? el.textContent.trim() : '';
+            if (rawName && !rawName.startsWith('<')) {
+                const words = rawName.split(' ').filter(Boolean);
+                const initials = words.slice(0, 2).map(w => w[0]).join('').toUpperCase();
+                document.getElementById('avatarInitials').textContent = initials || 'EP';
+            }
+        })();
+
+        // Control de Pestañas Móviles
+        function cambiarTab(tab) {
+            const docCol = document.getElementById('columnDocument');
+            const signCol = document.getElementById('columnSignature');
+            const docBtn = document.getElementById('tabDocBtn');
+            const signBtn = document.getElementById('tabSignBtn');
+
+            if (tab === 'doc') {
+                docCol.classList.remove('hidden');
+                signCol.classList.add('hidden');
+                docBtn.className = 'flex-1 py-2.5 rounded-lg bg-white text-slate-800 shadow-xs transition-all flex items-center justify-center gap-1.5';
+                signBtn.className = 'flex-1 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5';
+            } else {
+                docCol.classList.add('hidden');
+                signCol.classList.remove('hidden');
+                signBtn.className = 'flex-1 py-2.5 rounded-lg bg-white text-slate-800 shadow-xs transition-all flex items-center justify-center gap-1.5';
+                docBtn.className = 'flex-1 py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5';
+                
+                // Si el canvas no está dimensionado, inicializarlo
+                if (canvas && (!canvas.width || canvas.width === 0)) {
+                    redimensionarCanvas();
+                }
+            }
+        }
+
+        // Si es pantalla grande, asegurar que ambas columnas estén visibles
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                document.getElementById('columnDocument').classList.remove('hidden');
+                document.getElementById('columnSignature').classList.remove('hidden');
+            }
+        });
+
+        // -------------------------------------------------------------
+        // MOTOR AVANZADO DE DIBUJO CON POINTER EVENTS Y HISTORIAL
+        // -------------------------------------------------------------
+        let canvas, ctx;
+        let isDrawing = false;
+        let strokeHistory = []; // Almacena cada trazo para soportar "Deshacer"
+        let currentStroke = [];
+
+        function validarChecklistYPasarAFirma() {
+            const c1 = document.getElementById('checkRevisado').checked;
+            const c2 = document.getElementById('checkEstado').checked;
+            const c3 = document.getElementById('checkLegal').checked;
+
+            if (!c1 || !c2 || !c3) {
+                mostrarNotificacion(
+                    'warning',
+                    'Confirmación requerida',
+                    'Por favor marca todas las casillas de verificación para confirmar que has revisado el acta y recibido los elementos.'
+                );
+                return;
+            }
+
+            document.getElementById('step1View').classList.add('hidden');
+            document.getElementById('step2View').classList.remove('hidden');
+            document.getElementById('badgeFirmaEstado').textContent = 'Paso 2 de 2';
+            ocultarNotificacion();
+
+            // Asegurar que en móvil se muestre la pestaña de firma
+            if (window.innerWidth < 1024) {
+                cambiarTab('sign');
+            }
+
+            setTimeout(inicializarCanvas, 50);
+        }
+
+        function volverAPaso1() {
+            document.getElementById('step2View').classList.add('hidden');
+            document.getElementById('step1View').classList.remove('hidden');
+            document.getElementById('badgeFirmaEstado').textContent = 'Paso 1 de 2';
+        }
+
+        function inicializarCanvas() {
+            canvas = document.getElementById('signatureCanvas');
+            if (!canvas) return;
+            ctx = canvas.getContext('2d');
+
+            redimensionarCanvas();
+
+            // Usamos PointerEvents modernos: cubre ratón, touch y lápiz/stylus con presión
+            canvas.removeEventListener('pointerdown', handlePointerDown);
+            canvas.removeEventListener('pointermove', handlePointerMove);
+            canvas.removeEventListener('pointerup', handlePointerUp);
+            canvas.removeEventListener('pointercancel', handlePointerUp);
+
+            canvas.addEventListener('pointerdown', handlePointerDown);
+            canvas.addEventListener('pointermove', handlePointerMove);
+            canvas.addEventListener('pointerup', handlePointerUp);
+            canvas.addEventListener('pointercancel', handlePointerUp);
+
+            window.addEventListener('resize', redimensionarCanvas);
+        }
+
+        function redimensionarCanvas() {
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            ctx.scale(dpr, dpr);
+            redibujarTodo();
+        }
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top,
+                pressure: e.pressure || 0.5
+            };
+        }
+
+        function handlePointerDown(e) {
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            isDrawing = true;
+
+            const pos = getPointerPos(e);
+            currentStroke = [pos];
+
+            ctx.beginPath();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0f172a'; // Tinta oscura ejecutiva
+            ctx.lineWidth = 2.4;
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function handlePointerMove(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+
+            const pos = getPointerPos(e);
+            currentStroke.push(pos);
+
+            // Suavizado cuadrático entre puntos
+            const len = currentStroke.length;
+            if (len > 2) {
+                const p1 = currentStroke[len - 2];
+                const p2 = currentStroke[len - 1];
+                const midX = (p1.x + p2.x) / 2;
+                const midY = (p1.y + p2.y) / 2;
+                ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+                ctx.stroke();
+            } else {
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            }
+        }
+
+        function handlePointerUp(e) {
+            if (!isDrawing) return;
+            isDrawing = false;
+            try { canvas.releasePointerCapture(e.pointerId); } catch(err) {}
+
+            if (currentStroke.length > 0) {
+                strokeHistory.push(currentStroke);
+                currentStroke = [];
+                actualizarContadorTrazos();
+            }
+        }
+
+        function redibujarTodo() {
+            if (!ctx || !canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.4;
+
+            strokeHistory.forEach(stroke => {
+                if (stroke.length === 0) return;
+                ctx.beginPath();
+                ctx.moveTo(stroke[0].x, stroke[0].y);
+                for (let i = 1; i < stroke.length; i++) {
+                    const p1 = stroke[i - 1];
+                    const p2 = stroke[i];
+                    const midX = (p1.x + p2.x) / 2;
+                    const midY = (p1.y + p2.y) / 2;
+                    ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+                }
+                ctx.stroke();
+            });
+
+            actualizarContadorTrazos();
+        }
+
+        function deshacerUltimoTrazo() {
+            if (strokeHistory.length > 0) {
+                strokeHistory.pop();
+                redibujarTodo();
+            }
+        }
+
+        function limpiarLienzo() {
+            strokeHistory = [];
+            currentStroke = [];
+            redibujarTodo();
+        }
+
+        function actualizarContadorTrazos() {
+            const countEl = document.getElementById('strokeCountText');
+            const btnUndo = document.getElementById('btnDeshacer');
+            if (countEl) countEl.textContent = `Trazos: ${strokeHistory.length}`;
+            if (btnUndo) btnUndo.disabled = strokeHistory.length === 0;
+        }
+
+        // -------------------------------------------------------------
+        // VALIDACIÓN Y MODAL DE CONFIRMACIÓN
+        // -------------------------------------------------------------
+        function verificarFirmaValida() {
+            if (strokeHistory.length === 0) return false;
+
+            // Verificar que haya longitud real de trazo (evitar solo un tap de 1 pixel)
+            let totalPuntos = 0;
+            strokeHistory.forEach(s => totalPuntos += s.length);
+            return totalPuntos >= 6;
+        }
+
+        function abrirModalConfirmacion() {
+            if (!verificarFirmaValida()) {
+                mostrarNotificacion(
+                    'warning',
+                    'Firma requerida',
+                    'Por favor estampa tu firma en el recuadro antes de continuar con la validación.'
+                );
+                return;
+            }
+
+            // Datos del colaborador en el modal
+            const nombre = document.getElementById('colaboradorNombre').textContent.trim();
+            document.getElementById('modalColaboradorName').textContent = nombre;
+            document.getElementById('modalDateTime').textContent = new Date().toLocaleString('es-CO', {
+                dateStyle: 'short',
+                timeStyle: 'medium'
+            });
+
+            const modal = document.getElementById('confirmModal');
+            const card = document.getElementById('modalCard');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function cerrarModalConfirmacion() {
+            const modal = document.getElementById('confirmModal');
+            const card = document.getElementById('modalCard');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 150);
+        }
+
+        // -------------------------------------------------------------
+        // PROCESAMIENTO Y ENVÍO A GOOGLE APPS SCRIPT
+        // -------------------------------------------------------------
+        function ejecutarEnvioFirma() {
+            cerrarModalConfirmacion();
+
+            const firmaBase64 = canvas.toDataURL('image/png');
+            const datosDispositivo = {
+                userAgent: navigator.userAgent,
+                timestamp: new Date().toISOString(),
+                screenResolution: `${window.screen.width}x${window.screen.height}`,
+                language: navigator.language || 'es',
+                strokesRecorded: strokeHistory.length
+            };
+
+            // Deshabilitar controles
+            const btnFinalizar = document.getElementById('btnFinalizar');
+            btnFinalizar.disabled = true;
+            btnFinalizar.classList.add('opacity-50', 'cursor-not-allowed');
+
+            mostrarNotificacion(
+                'loading',
+                'Sellando documento digital...',
+                'Generando el archivo PDF oficial con firma criptográfica y guardando en los registros.'
+            );
+
+            // Verificación si corre dentro del entorno de Google Apps Script
+            const isGoogleScriptActive = (typeof google !== 'undefined' && google.script && google.script.run);
+
+            if (isGoogleScriptActive) {
+                const idRegistro = document.getElementById('registroAprobacionId') ? 
+                    document.getElementById('registroAprobacionId').value : '';
+
+                google.script.run
+                    .withSuccessHandler(function(response) {
+                        mostrarNotificacion('success', '¡Acta Firmada Exitosamente!', response || 'El documento ha sido firmado y archivado.');
+                        document.getElementById('step2View').classList.add('hidden');
+                    })
+                    .withFailureHandler(function(error) {
+                        btnFinalizar.disabled = false;
+                        btnFinalizar.classList.remove('opacity-50', 'cursor-not-allowed');
+                        mostrarNotificacion('error', 'Error en el procesamiento', error.message || 'Ocurrió un error inesperado al guardar la firma.');
+                    })
+                    .procesarFirmaYGenerarPdf(idRegistro, firmaBase64, datosDispositivo);
+            } else {
+                // Modo Simulación Segura (para previsualización o entorno local)
+                console.info('Entorno local/demo detectado: Simulando llamada a procesarFirmaYGenerarPdf');
+                setTimeout(() => {
+                    mostrarNotificacion(
+                        'success',
+                        '¡Simulación completada con éxito!',
+                        'En el entorno de Google Apps Script, la función procesarFirmaYGenerarPdf() registrará la firma y generará el PDF final.'
+                    );
+                    document.getElementById('step2View').classList.add('hidden');
+                }, 1600);
+            }
+        }
+
+        function mostrarNotificacion(tipo, titulo, detalle) {
+            const alert = document.getElementById('statusAlert');
+            const icon = document.getElementById('statusIcon');
+            const titleEl = document.getElementById('statusTitle');
+            const descEl = document.getElementById('statusDetails');
+
+            alert.className = 'mt-4 rounded-xl p-3.5 text-xs transition-all flex items-start gap-3 border ';
+
+            if (tipo === 'loading') {
+                alert.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-900');
+                icon.innerHTML = `<svg class="w-4 h-4 text-blue-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>`;
+            } else if (tipo === 'success') {
+                alert.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                icon.innerHTML = `<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>`;
+            } else if (tipo === 'error') {
+                alert.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                icon.innerHTML = `<svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>`;
+            } else if (tipo === 'warning') {
+                alert.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+                icon.innerHTML = `<svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
+            }
+
+            titleEl.textContent = titulo;
+            descEl.textContent = detalle;
+            alert.classList.remove('hidden');
+            alert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function ocultarNotificacion() {
+            document.getElementById('statusAlert').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

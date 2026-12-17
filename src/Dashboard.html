@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel de Control - Actas EPP y Dotación</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .badge-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- BARRA SUPERIOR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-blue-500/20">
+          SST
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Monitoreo de Actas EPP y Dotación</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Control de firmas y trazabilidad operativa</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <button onclick="cargarMetricas()" id="btnRefrescar" class="inline-flex items-center px-3 py-2 border border-slate-200 text-xs sm:text-sm font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition shadow-sm">
+          <svg id="iconRefresh" class="w-4 h-4 mr-1.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          Actualizar
+        </button>
+
+        <button onclick="enviarRecordatorios()" id="btnRecordatorio" class="inline-flex items-center px-3.5 py-2 border border-transparent text-xs sm:text-sm font-semibold rounded-lg text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition shadow-sm shadow-blue-600/20">
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+          </svg>
+          Recordatorios
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- MENSAJE DE ACCIONES / ALERTA TOAST -->
+    <div id="toast" class="hidden p-4 rounded-xl border text-sm font-medium transition-all duration-300"></div>
+
+    <!-- TARJETAS DE INDICADORES (KPIs) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      
+      <!-- Total -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Registros</span>
+          <span class="p-2 bg-slate-100 rounded-lg text-slate-600 text-xs">📋</span>
+        </div>
+        <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2" id="kpiTotal">-</p>
+        <p class="text-xs text-slate-400 mt-1">Actas generadas por formulario</p>
+      </div>
+
+      <!-- Firmadas -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Firmadas</span>
+          <span class="p-2 bg-emerald-50 rounded-lg text-emerald-600 text-xs">✓</span>
+        </div>
+        <div class="flex items-baseline space-x-2 mt-2">
+          <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600" id="kpiFirmados">-</p>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full" id="kpiTasa">0%</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Documentos finalizados en PDF</p>
+      </div>
+
+      <!-- Pendientes -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Pendientes</span>
+          <span class="p-2 bg-amber-50 rounded-lg text-amber-600 text-xs">⏳</span>
+        </div>
+        <p class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-2" id="kpiPendientes">-</p>
+        <p class="text-xs text-slate-400 mt-1">Esperando firma del colaborador</p>
+      </div>
+
+      <!-- Errores -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm" id="cardErrores">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider">Atención Requerida</span>
+          <span class="p-2 bg-rose-50 rounded-lg text-rose-600 text-xs">⚠️</span>
+        </div>
+        <p class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-2" id="kpiErrores">-</p>
+        <p class="text-xs text-slate-400 mt-1">Cédula no en BD o script fallido</p>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 1: BANDEJA DE ERRORES / ATENCIÓN CRÍTICA (Se oculta si no hay errores) -->
+    <div id="seccionErrores" class="hidden bg-white border border-rose-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-6 py-4 bg-rose-50/70 border-b border-rose-200 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 badge-pulse"></span>
+          <h2 class="text-base font-bold text-rose-900">Registros que Requieren Corrección en Sheets</h2>
+        </div>
+        <span class="text-xs text-rose-700 font-semibold bg-rose-100 px-2.5 py-1 rounded-full" id="contadorErrores">0 incidentes</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-rose-50/30 text-rose-800 text-xs font-bold uppercase tracking-wider">
+            <tr>
+              <th class="py-3 px-4">Fila</th>
+              <th class="py-3 px-4">Cédula Ingresada</th>
+              <th class="py-3 px-4">Registrado Por</th>
+              <th class="py-3 px-4">Motivo / Error</th>
+              <th class="py-3 px-4">Fecha</th>
+            </tr>
+          </thead>
+          <tbody id="tablaErroresBody" class="divide-y divide-rose-100 text-slate-700">
+            <!-- Render dinámico -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: PENDIENTES DE FIRMA -->
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Actas Pendientes de Firma</h2>
+          <p class="text-xs text-slate-500">Ordenadas por antigüedad de espera</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="text" id="filtroPendientes" onkeyup="filtrarTablaPendientes()" placeholder="Buscar colaborador o cédula..." class="text-xs sm:text-sm px-3 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-56 sm:w-64">
+        </div>
+      </div>
+      
+      <div class="overflow-x-auto max-h-96">
+        <table class="w-full text-left border-collapse text-sm" id="tablaPendientes">
+          <thead class="bg-slate-50 text-slate-600 text-xs font-bold uppercase tracking-wider sticky top-0 z-10">
+            <tr>
+              <th class="py-3 px-4">Colaborador</th>
+              <th class="py-3 px-4">Cédula</th>
+              <th class="py-3 px-4">Sede</th>
+              <th class="py-3 px-4">Días de Espera</th>
+              <th class="py-3 px-4">Fecha Envío</th>
+              <th class="py-3 px-4 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tablaPendientesBody" class="divide-y divide-slate-100 text-slate-700">
+            <!-- Render dinámico -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: FIRMADAS RECIENTEMENTE -->
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200">
+        <h2 class="text-base font-bold text-slate-900">Últimas Actas Firmadas (PDF Generado)</h2>
+        <p class="text-xs text-slate-500">Documentos legalizados y almacenados en Drive</p>
+      </div>
+      
+      <div class="overflow-x-auto max-h-80">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-50 text-slate-600 text-xs font-bold uppercase tracking-wider sticky top-0 z-10">
+            <tr>
+              <th class="py-3 px-4">Colaborador</th>
+              <th class="py-3 px-4">Cédula</th>
+              <th class="py-3 px-4">Sede</th>
+              <th class="py-3 px-4">Fecha Firma</th>
+              <th class="py-3 px-4 text-right">PDF</th>
+            </tr>
+          </thead>
+          <tbody id="tablaFirmadosBody" class="divide-y divide-slate-100 text-slate-700">
+            <!-- Render dinámico -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="text-center py-2 text-xs text-slate-400">
+      Última sincronización con Google Sheets: <span id="lblTimestamp" class="font-medium text-slate-500">-</span>
+    </div>
+
+  </main>
+
+  <script>
+    let datosCargados = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      cargarMetricas();
+    });
+
+    function cargarMetricas() {
+      const btn = document.getElementById('btnRefrescar');
+      const icon = document.getElementById('iconRefresh');
+      btn.disabled = true;
+      icon.classList.add('animate-spin');
+
+      if (typeof google === 'undefined' || typeof google.script === 'undefined') {
+        // Datos mock para pruebas visuales fuera de Apps Script
+        renderDashboard({
+          kpis: { total: 42, firmados: 36, pendientes: 5, errores: 1, tasaCumplimiento: 86 },
+          errores: [{ fila: 14, cedula: "1000000001", creador: "supervisor@empresa.test", motivo: "Cédula no encontrada en BD", fecha: "2026-10-12 09:30" }],
+          pendientes: [
+            { fila: 8, nombre: "Colaborador Demo 1", cedula: "1000000002", sede: "Sede Principal", diasEspera: 4, fechaEnvio: "2026-10-09", linkFirma: "#" },
+            { fila: 12, nombre: "Colaborador Demo 2", cedula: "1000000003", sede: "Sede Norte", diasEspera: 1, fechaEnvio: "2026-10-12", linkFirma: "#" }
+          ],
+          firmadosRecientes: [
+            { nombre: "Colaborador Demo 3", cedula: "1000000004", sede: "Sede Centro", fechaFirma: "2026-10-13 08:15", urlDoc: "https://drive.google.com" }
+          ],
+          timestamp: new Date().toLocaleTimeString()
+        });
+        btn.disabled = false;
+        icon.classList.remove('animate-spin');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          btn.disabled = false;
+          icon.classList.remove('animate-spin');
+          datosCargados = data;
+          renderDashboard(data);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          icon.classList.remove('animate-spin');
+          mostrarToast('error', 'Error al consultar Sheets: ' + err.message);
+        })
+        .obtenerDatosDashboard();
+    }
+
+    function renderDashboard(data) {
+      document.getElementById('kpiTotal').textContent = data.kpis.total;
+      document.getElementById('kpiFirmados').textContent = data.kpis.firmados;
+      document.getElementById('kpiTasa').textContent = data.kpis.tasaCumplimiento + '%';
+      document.getElementById('kpiPendientes').textContent = data.kpis.pendientes;
+      document.getElementById('kpiErrores').textContent = data.kpis.errores;
+      document.getElementById('lblTimestamp').textContent = data.timestamp;
+
+      // Resaltar tarjeta de errores si hay incidentes
+      const cardErrores = document.getElementById('cardErrores');
+      if (data.kpis.errores > 0) {
+        cardErrores.classList.add('bg-rose-50/50', 'border-rose-300');
+      } else {
+        cardErrores.classList.remove('bg-rose-50/50', 'border-rose-300');
+      }
+
+      // Render Errores
+      // Escapa datos de la hoja antes de usarlos en innerHTML.
+      const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const urlSegura = u => /^https:\/\//i.test(String(u || '')) ? esc(u) : '';
+      const secErrores = document.getElementById('seccionErrores');
+      const tbodyErrores = document.getElementById('tablaErroresBody');
+      tbodyErrores.innerHTML = '';
+
+      if (data.errores.length > 0) {
+        secErrores.classList.remove('hidden');
+        document.getElementById('contadorErrores').textContent = data.errores.length + ' incidentes';
+        data.errores.forEach(err => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-rose-50/40 transition';
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-mono font-semibold text-rose-900">#${esc(err.fila)}</td>
+            <td class="py-3 px-4 font-mono font-bold">${esc(err.cedula)}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${esc(err.creador || 'N/A')}</td>
+            <td class="py-3 px-4 font-medium text-rose-700">${esc(err.motivo)}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${esc(err.fecha)}</td>
+          `;
+          tbodyErrores.appendChild(tr);
+        });
+      } else {
+        secErrores.classList.add('hidden');
+      }
+
+      // Render Pendientes
+      const tbodyPendientes = document.getElementById('tablaPendientesBody');
+      tbodyPendientes.innerHTML = '';
+      if (data.pendientes.length === 0) {
+        tbodyPendientes.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">🎉 No hay actas pendientes de firma.</td></tr>`;
+      } else {
+        data.pendientes.forEach(p => {
+          const badgeColor = p.diasEspera >= 3 ? 'bg-rose-100 text-rose-800 border-rose-200' : (p.diasEspera >= 1 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200');
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/70 transition';
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-semibold text-slate-900">${p.nombre ? esc(p.nombre) : '<span class="text-slate-400 italic">Sin nombre</span>'}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-600">${esc(p.cedula)}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${esc(p.sede)}</td>
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${badgeColor}">
+                ${p.diasEspera === 0 ? 'Hoy' : p.diasEspera + ' día(s)'}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-500">${esc(p.fechaEnvio)}</td>
+            <td class="py-3 px-4 text-right">
+              ${p.linkFirma ? `
+                <button data-link="${urlSegura(p.linkFirma)}" onclick="copiarEnlace(this.dataset.link)" class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 text-slate-700 hover:bg-slate-100 transition" title="Copiar enlace de firma">
+                  🔗 Copiar Link
+                </button>
+              ` : '<span class="text-xs text-slate-400">-</span>'}
+            </td>
+          `;
+          tbodyPendientes.appendChild(tr);
+        });
+      }
+
+      // Render Firmados
+      const tbodyFirmados = document.getElementById('tablaFirmadosBody');
+      tbodyFirmados.innerHTML = '';
+      if (data.firmadosRecientes.length === 0) {
+        tbodyFirmados.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400">Aún no se registran firmas.</td></tr>`;
+      } else {
+        data.firmadosRecientes.forEach(f => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/70 transition';
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-medium text-slate-900">${esc(f.nombre)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-500">${esc(f.cedula)}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${esc(f.sede)}</td>
+            <td class="py-3 px-4 text-xs text-emerald-600 font-semibold">${esc(f.fechaFirma)}</td>
+            <td class="py-3 px-4 text-right">
+              ${urlSegura(f.urlDoc) ? `
+                <a href="${urlSegura(f.urlDoc)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                  Abrir PDF ↗
+                </a>
+              ` : '-'}
+            </td>
+          `;
+          tbodyFirmados.appendChild(tr);
+        });
+      }
+    }
+
+    function filtrarTablaPendientes() {
+      const query = document.getElementById('filtroPendientes').value.toLowerCase();
+      const filas = document.querySelectorAll('#tablaPendientesBody tr');
+      filas.forEach(f => {
+        const texto = f.innerText.toLowerCase();
+        f.style.display = texto.includes(query) ? '' : 'none';
+      });
+    }
+
+    function copiarEnlace(link) {
+      navigator.clipboard.writeText(link).then(() => {
+        mostrarToast('success', 'Enlace de firma copiado al portapapeles.');
+      }).catch(() => {
+        prompt('Copia el siguiente enlace:', link);
+      });
+    }
+
+    function enviarRecordatorios() {
+      if (!confirm('¿Deseas enviar un correo de recordatorio a los creadores de las actas que aún están pendientes de firma?')) return;
+      
+      const btn = document.getElementById('btnRecordatorio');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+
+      if (typeof google === 'undefined' || typeof google.script === 'undefined') {
+        setTimeout(() => {
+          mostrarToast('success', '✅ Recordatorios simulados con éxito.');
+          btn.disabled = false;
+          btn.textContent = 'Recordatorios';
+        }, 1000);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          mostrarToast('success', res);
+          btn.disabled = false;
+          btn.textContent = 'Recordatorios';
+        })
+        .withFailureHandler(function(err) {
+          mostrarToast('error', 'Error al enviar recordatorios: ' + err.message);
+          btn.disabled = false;
+          btn.textContent = 'Recordatorios';
+        })
+        .ejecutarRecordatoriosManuales();
+    }
+
+    function mostrarToast(tipo, mensaje) {
+      const toast = document.getElementById('toast');
+      toast.className = `p-4 rounded-xl border text-sm font-medium transition-all duration-300 block ${
+        tipo === 'success' 
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800' 
+          : 'bg-rose-50 border-rose-200 text-rose-800'
+      }`;
+      toast.textContent = mensaje;
+      setTimeout(() => {
+        toast.className = 'hidden';
+      }, 5000);
+    }
+  </script>
+</body>
+</html>

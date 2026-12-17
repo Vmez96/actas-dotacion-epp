@@ -1,0 +1,7 @@
+{
+  "name": "actas-dotacion-epp",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/seguridad.test.js"
+  }
+}
